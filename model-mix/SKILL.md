@@ -1,7 +1,14 @@
 ---
 name: model-mix
-description: "Model, effort and usage budget for delegated work on a Claude plan (Pro, Max, Ultra): which model and effort a subagent, cloud session (claude --cloud), workflow stage, routine or review gets, how wide a run may be, and whether the weekly, Fable and (Pro, Max) 5-hour limits allow launching now. Use before launching any agent, worker, workflow or review, or before setting an advisor, in any project."
+description: "Model, effort and usage budget for delegated work in Claude Code, OpenCode (Claude plan: Pro, Max, Ultra) and Grok Build / Cursor (prepaid credit, multi-provider catalog). Adapts automatically to the active harness: which model and effort a subagent, cloud session, workflow stage, routine, review or chat gets, how wide a run may be, and whether limits or credit allow launching now. Use before launching any agent, worker, workflow or review, before setting an advisor, or when asked which model to use or what it costs, in any project."
 ---
+
+## Harness
+
+Detect where this session runs from its own tools and model list. Never check `~/.grok/` or `~/.claude/` on disk (both can be installed on the same machine) and never ask the user.
+
+- **Grok Build (Cursor):** this session has a multi-provider model catalog (Grok, Gemini, GPT, DeepSeek alongside Claude), `Execute` (`host.agent`), `spawn_subagent` or Cursor `Task`, or `GROK_AGENT` / `CURSOR_AGENT` in the shell environment. **Stop reading here and read `grok-build.md` next to this file** (plus `grok-build-pricing.md` for full prices). The Claude plan profiles, `budget.md`, advisor and Claude-only aliases below do not apply there.
+- **Claude Code or OpenCode (Claude plan):** this session runs on a Claude subscription (Claude-only models `haiku`/`sonnet`/`opus`/`fable` or `claude-agent/*`, `Agent`, `get_usage` / `claude auth status` or `~/.local/state/opencode/claude-usage.json`). Follow the rest of this file and `budget.md`.
 
 Pick the model for each piece of delegated work from the table, then check the budget before launching. The plan's limits cover the whole account: the person's own chats on claude.ai and Desktop, the CLI, every subagent and workflow agent, cloud sessions and routines.
 
