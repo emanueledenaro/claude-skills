@@ -25,16 +25,16 @@ Run the budget check in `model-mix` first. Size by the diff, not by the worker's
 
 - If `code-review` already ran, read its PR comment first and review only what it does not cover (`matt-bridge` §6).
 - The reviewer gets the repo at the PR head sha in a short-path worktree, the diff, the ticket's acceptance criteria, the project rules and the `clean-code` rules. The PR body and the worker's report are claims to test. Brief, lenses and finding format: `review.md`.
-- A finding counts only after a verifier, who sees the claim and the cited lines but not the author's reasoning, failed to refute it with evidence (file and line, command and output), small path included (`review.md`).
+- A serious finding, and any finding on a security-related PR, counts only after a verifier, who sees the claim and the cited lines but not the author's reasoning, failed to refute it with evidence (file and line, command and output), small path included (`review.md`). A minor finding elsewhere needs no verifier: the coordinator reads the cited lines and keeps or drops it.
 - Post each review round as one PR comment: head sha, verdict, what was fixed, which finding went to which follow-up ticket, checks read. The trail then survives the machine, and the next steps and a later reader cite it.
 - Builds and full suites run in CI, not in the review (`coordinator-method`).
 
 ## 4. Apply findings
 
-- Send verified findings to the worker that owns the PR as one message: file and line, evidence, expected change. If the worker is gone, start a fix thread. Fixes are new commits: no amend, no force.
+- Send the verified findings and the minor ones you kept to the worker that owns the PR as one message: file and line, evidence, expected change. If the worker is gone, start a fix thread. Fixes are new commits: no amend, no force.
 - A serious finding (wrong behavior, security, data loss, removed or weakened tests, an assertion nothing can turn red, a broken project rule, a `clean-code` block rule) must be fixed before the merge: the reviewer names its consequence. After the first review only blockers and hard-rule matters go back to the worker. In the first round, a minor finding is fixed in the same PR when it takes a few lines, otherwise it stays one line in the PR comment; a follow-up ticket only for real work, small ones batched into one ticket (`roadmap-tracker` §4). Each extra round costs a new head and a new gate.
 - After fixes, one delta review of the new commits only (one Opus high agent, same brief). No third round: a blocker the delta still finds goes back to the worker once, and the coordinator checks that one fix itself (an Opus high agent when the PR is security-related or the session is not Opus) and posts the checked sha as the review comment; if it is still wrong, stop and tell the person.
-- Refuted and unverified findings are not sent to the worker. Note them in the PR comment.
+- Refuted findings, and those that needed a verifier and did not get one, are not sent to the worker. Note them in the PR comment.
 
 ## 5. Hold for the person: UI
 

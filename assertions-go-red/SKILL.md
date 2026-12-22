@@ -1,22 +1,22 @@
 ---
 name: assertions-go-red
-description: "Proving that every new or changed test assertion can fail: break the code on purpose, run the test, record the red output, restore; keep the red runs as evidence and name each mutation in the PR body; catch an assertion masked by an earlier one; stop the processes a test starts. Use when writing or changing tests, when a worker reports tests added, when reviewing a PR that adds assertions, or when a green test might be checking nothing, in any project."
+description: "Proving that critical test assertions can fail (security, money, data loss, bug-fix regressions): break the code on purpose, run the test, see it red, restore, and name each mutation in the PR body. Use when writing, changing or reviewing tests on critical code, when a green test might be checking nothing, or when a test starts processes, in any project."
 ---
 
-A test that cannot fail proves nothing. Before a PR is done, every assertion it adds or changes has been seen red. `tdd` writes the test first; `clean-code` holds the code rules; this skill checks that the finished assertions bite. The project's standards win over it.
+A test that cannot fail proves nothing. Before a PR is done, every critical assertion it adds or changes has been seen red. Critical means it guards security, permissions, money or data loss, it is the regression test of a bug fix, or there is a concrete reason to doubt that it checks anything. A red run already seen while writing the test first counts. Other assertions need no mutation, because proving each one costs more than it catches. `tdd` writes the test first; `clean-code` holds the code rules; this skill checks that the finished assertions bite. The project's standards win over it.
 
 ## 1. Mutate and record
 
-For each new or changed assertion:
+For each new or changed critical assertion:
 
 1. Break the code under test on purpose: flip a condition, drop a line, return a wrong value. This is a mutation.
 2. Run the test. It must go red on the assertion you are checking.
-3. Save the red output as an evidence file in the PR's evidence folder, named after the mutation.
+3. Copy the red line for the PR body. No separate evidence file is needed.
 4. Restore the code and run the test again. It must be green, and `git diff` must show no trace of the mutation.
 
-The PR body lists each mutation and the red line it produced, one row per assertion: mutation, test, red line.
+The PR body lists each mutation and the red line it produced, one row per critical assertion: mutation, test, red line. For a red run seen while writing the test first, put "test first" in the mutation column.
 
-A red run is saved as evidence, so its output holds no secrets: a failure message never prints the environment or a variable's value (no env dumps, `repr=False` on env fields, no `--showlocals`). Why: on 2026-11-13 a worker's first red run printed the whole environment, a personal access token included, into a log and its own output. If it happens: delete the log, check git history, the PR body and the evidence for the value without printing it (`grep -rcF -- "$VAR"` with the variable's name, never the literal value on a command line), and tell the person to rotate the token.
+A red line goes into the PR body and the run into logs, so its output holds no secrets: a failure message never prints the environment or a variable's value (no env dumps, `repr=False` on env fields, no `--showlocals`). Why: on 2026-11-13 a worker's first red run printed the whole environment, a personal access token included, into a log and its own output. If it happens: delete the log, check git history, the PR body and any saved log for the value without printing it (`grep -rcF -- "$VAR"` with the variable's name, never the literal value on a command line), and tell the person to rotate the token.
 
 ## 2. A mutation can mask another
 
@@ -36,11 +36,11 @@ A guard that fails only when the test itself is broken (the fixture loaded, the 
 
 ## 5. Review
 
-A reviewer treats an assertion with no recorded red run as unproven, and treats a mutation row with no evidence file as a claim to test (`merge-gate`). Removed or weakened assertions follow the same rule as any weakened test.
+A reviewer treats a critical assertion with no red line in the PR body as unproven, and a mutation row as a claim that can be tested (`merge-gate`). Removed or weakened assertions follow the same rule as any weakened test.
 
 ## Done when
 
-- Every new or changed assertion has a red run saved as evidence, or is a named setup guard.
+- Every new or changed critical assertion has a red run in the PR body, or is a named setup guard.
 - The PR body maps each mutation to its red line.
-- Masked assertions got their own mutation or were dropped.
+- Masked critical assertions got their own mutation or were dropped.
 - The code was restored after each mutation, and no test left a process or container running.
