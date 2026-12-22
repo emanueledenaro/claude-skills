@@ -58,7 +58,7 @@ Decide what a session spends on context and when to shrink it. Every request re-
 ## 6. Do not bust the cache
 
 - Do not switch model mid-task, and do not turn on `/fast`: either rereads the whole history uncached. A skill or command whose frontmatter names another model does the same.
-- Safe while working: a change of effort on Opus 5.5 and Sonnet 5.5, invoking a skill, a permission mode change, spawning a subagent.
+- Safe while working: a change of effort on Opus 5.5 and Sonnet 5.5 or later, invoking a skill, a permission mode change, spawning a subagent.
 - Connecting or removing an MCP server is safe only while tool search defers tool definitions.
 - Idle sessions still spend. Each `/loop` firing, cross-session message and goal check-in sends the full context. Rules for a night are in `overnight`.
 - The main conversation has a 1 hour TTL on a subscription within plan usage and 5 minutes once usage credits are drawn. Docs say this; one third-party report says otherwise. Check the `/usage` line before a design depends on it.

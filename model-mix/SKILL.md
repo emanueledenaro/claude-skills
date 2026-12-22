@@ -1,13 +1,13 @@
 ---
 name: model-mix
-description: "Model, effort and usage budget for delegated work on a Claude plan (Pro, Max, Ultra): which model and effort a subagent, cloud session (claude --cloud), workflow stage, routine or review gets, how wide a run may be, and whether the weekly, Fable and (Pro, Max) 5-hour limits allow launching now. Use before launching any agent, worker, workflow or review, or before setting an advisor, in any project."
+description: "Model, effort and usage budget for delegated work on a Claude plan (Pro, Max, Ultra): which model and effort a subagent, cloud session (claude --cloud), workflow stage, routine or review gets, how wide a run may be, and whether the weekly, Fable and (Pro, Max) 5-hour limits allow launching now. Use before launching any agent, worker, workflow or review, or when asking a stronger model for a second opinion, in any project."
 ---
 
 Pick the model for each piece of delegated work from the table, then check the budget before launching. The plan's limits cover the whole account: the person's own chats on claude.ai and Desktop, the CLI, every subagent and workflow agent, cloud sessions and routines.
 
 ## Models
 
-Three models carry the work: **Haiku 5.5** for short reading and small mechanical work, **Sonnet 5.5** for implementation, **Opus 5.5** where a mistake costs the most. Plan metering ratios are unpublished, so API list prices (read 2026-11-10 on the pricing page) are the proxy. For output and uncached input, Haiku costs 1/20 of Sonnet while its prompt stays under 100K tokens and 1/4 above, Opus 2× Sonnet and Fable 5.2 4× Sonnet. For cached re-reads, Opus and Fable 5.2 cost 2× Sonnet and Haiku 1/10 under 100K tokens. Only Haiku has a long-context price step.
+Three models carry the work: **Haiku 5.5** for short reading and small mechanical work, **Sonnet 5.6** for implementation, **Opus 5.6** where a mistake costs the most. Plan metering ratios are unpublished, so API list prices (read 2026-12-22 on the pricing page) are the proxy. For output and uncached input, Haiku costs 1/20 of Sonnet while its prompt stays under 100K tokens and 1/4 above, Opus 2× Sonnet and Fable 5.2 4× Sonnet. For cached re-reads, Opus and Fable 5.2 cost 2× Sonnet and Haiku 1/10 under 100K tokens. Only Haiku has a long-context price step.
 
 | Work | Model | Effort |
 | --- | --- | --- |
@@ -21,7 +21,8 @@ Three models carry the work: **Haiku 5.5** for short reading and small mechanica
 
 How to apply it:
 
-- **Always name the model.** Unpinned workflow agents and subagents, built-in Explore and Plan included, inherit the session model, which is Opus 5.5 by default on every plan. In a Fable session, Explore runs on Opus.
+- **The aliases:** `opus` and `sonnet` are Opus 5.6 and Sonnet 5.6 (released 2026-12-21, same prices as 5.5), except behind a Claude apps gateway, which sets its own, and only from Claude Code v2.1.354: run `claude update` once per machine. Both default to `medium` effort, so a row that says `high` must pass it ([model config](https://code.claude.com/docs/en/model-config), read 2026-12-22).
+- **Always name the model.** Unpinned workflow agents and subagents, built-in Explore and Plan included, inherit the session model, which is Opus 5.6 by default on Pro, Max and Ultra. In a Fable session, Explore runs on Opus.
 - **Agent tool:** `model` (`"haiku"`, `"sonnet"` or `"opus"`) and, from Claude Code v2.1.292, `effort` from the table: `model: "haiku", effort: "medium"`. In OpenCode the same rows are `claude-agent/haiku#medium`, `claude-agent/sonnet#high`, `claude-agent/opus#high` and, only under the Fable rule below, `claude-agent/fable#high`.
 - **Effort levels:** `low`, `medium`, `high`, `xhigh` and `max` (frontmatter reference in `skill-audit/reference.md`). The table uses `medium` and `high` only; `xhigh` has no row, and what it costs against `high` was not measured. In OpenCode the level is the suffix after `#`: `claude-agent/opus#xhigh`. In one project the owner has run every worker on `claude-agent/opus#xhigh` since 2026-11-14 and every review since 2026-11-16, one ticket's review excepted (on Fable); whether that replaces the rows above is the owner's open decision, so the rows stay as they are.
 - **Workflow script:** `agent(prompt, { model: 'haiku', effort: 'medium' })` on reading fan-out stages, `{ model: 'sonnet', effort: 'high' }` on implementation stages, `{ model: 'opus', effort: 'high' }` on verify and judge stages. Give every agent of one stage the same model, effort, agent type, tools, schema and working directory: the shared prompt prefix is cached only between identical settings.
@@ -47,19 +48,11 @@ Outside the default mix (these can bill usage credits):
 - **Fast mode (`/fast`):** credits only. Never for delegated work.
 - **Ultrareview (`/code-review ultra`):** credits after 3 one-time free runs per account. Only when the person asks for it.
 
-## Advisor
+## Second opinion
 
-From `code.claude.com/docs/en/advisor.md` and the prompt-caching page, read 2026-11-09. Experimental, Anthropic API only.
-
-- Set it with `/advisor <model>` (saved as `advisorModel`), `/advisor off`, the `advisorModel` setting or `--advisor <model>`. It must rank at or above the main model: Sonnet 5.5 accepts Opus 5 or later and Fable. Subagents inherit it and apply the same check to their own model.
-- Claude decides when to call it and nothing caps the calls. Each call rereads the whole conversation with no cache, on plan usage; a Fable advisor bills to usage credits on plans where Fable does.
-- Toggling it keeps the main prompt cache. A `/model` switch does not: the next request rereads the whole context, so switching a long session's model back and forth pays that each time.
-
-Rules:
-
-- For a strong second opinion at decision points, run workers as Sonnet with an Opus advisor instead of switching the session model.
-- A Fable second opinion is one of the three uses in the Fable rule above, run as a foreground subagent with a short brief. An advisor's timing cannot be capped, and a long coordinator session makes every call expensive.
-- Run `/advisor off` where workers should not inherit it, such as Haiku readers.
+- For a strong second opinion at a decision point, or on a failure a worker could not fix, launch one fresh subagent: `model: "opus"`, high effort, read-only, a short brief with the question, the evidence and the cited files. It costs one call at a moment you choose. A Fable second opinion only under the Fable rule above.
+- Do not build on the advisor (`/advisor`, `advisorModel`, `--advisor`): it is deprecated and turns off on 2027-01-05 for Claude subscriptions and Console accounts ([advisor page](https://code.claude.com/docs/en/advisor.md), read 2026-12-22). If one is still set, `/advisor off` removes it.
+- A `/model` switch makes the next request reread the whole context with no cache, so do not switch a long session's model back and forth for an opinion.
 
 ## Plan profiles
 
