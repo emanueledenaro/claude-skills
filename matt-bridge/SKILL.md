@@ -54,7 +54,7 @@ Matt Pocock's skills give the flow from idea to shipped PR. `coordinator-method`
 ## 7. On the side
 
 - `triage`: keep his disclaimer line at the top of each comment. On a repo the person does not own, show each comment or label change and post it only after the person's ok on that item; with no ok, nothing is written there (`roadmap-tracker`). An issue it creates or moves to `ready-for-agent` without a milestone gets one.
-- `diagnose` or `diagnosing-bugs`: a worker thread. The fix PR carries the regression test, and `git grep "\[DEBUG-"` finds nothing before the commit. A worker stuck after two attempts runs it and builds its red loop before anyone asks for a stronger second opinion (`model-mix`, Advisor).
+- `diagnose` or `diagnosing-bugs`: a worker thread. The fix PR carries the regression test, and `git grep "\[DEBUG-"` finds nothing before the commit. A worker stuck after two attempts runs it and builds its red loop before anyone asks for a stronger second opinion (`model-mix`, Second opinion).
 - `retro`: each candidate the person accepts becomes a ticket (milestone, labels) or a line in one of the person's skills through `skill-audit` §7. None stays a loose note.
 - `prototype`: throwaway, never merged. Branch `chore/<n>-prototype-<name>` (his `prototype/` prefix is not a Conventional Branch type); decisions go into the spec or an ADR. A UI prototype decides layout only.
 - `improve-codebase-architecture`: ideas go to grilling, then `coordinator-method`'s refactor rule: plan, wait for the ok, one PR per responsibility, no behavior change.
