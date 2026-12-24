@@ -1,6 +1,6 @@
 // node render.mjs CARTELLA [tutto | nome,altronome | 0-90,120 | tutto:15] [--bozza] [--rifai]: disegna i fotogrammi, tutti o uno ogni 15.
 // Quelli già fatti si saltano, così si può fermare e riprendere; con --rifai si ridisegnano
-import {SHOTS,FILM} from './cues.js';import {createRequire} from 'module';import http from 'http';import fs from 'fs';import path from 'path';import os from 'os';
+import {SHOTS,FILM} from './cues.js';import {createRequire} from 'module';import {fileURLToPath} from 'url';import http from 'http';import fs from 'fs';import path from 'path';import os from 'os';
 const richiede=createRequire(import.meta.url);let pw;for(const dove of['playwright','/opt/node22/lib/node_modules/playwright'])try{pw??=richiede(dove)}catch{}
 if(!pw){console.log('manca playwright: npm i playwright, poi npx playwright install chromium');process.exit(1)}
 const bozza=process.argv.includes('--bozza'),rifai=process.argv.includes('--rifai'),[cartella='fr',quali='tutto']=process.argv.slice(2).filter(a=>!a.startsWith('--'));
@@ -8,7 +8,7 @@ const fps=FILM.fps,totale=Math.round(SHOTS.at(-1).b*fps),tipo=bozza?'jpg':'png',
 for(const parte of quali.split(',')){const[r,passo=1]=parte.split(':'),s=SHOTS.find(s=>s.f==r),[a,b=a]=r=='tutto'?[0,totale]:s?[Math.round(s.a*fps),Math.round(s.b*fps)-1]:r.split('-').map(Number);
   if(isNaN(a+b)){console.log(`non trovo ${r}. Inquadrature: ${SHOTS.map(s=>s.f).join(', ')}`);process.exit(1)}
   for(let i=a;i<=Math.min(b,totale-1);i+=+passo)if(rifai||!fs.existsSync(nome(i)))lista.push(i)}
-const mime={'.js':'text/javascript','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'},qui=path.dirname(new URL(import.meta.url).pathname);
+const mime={'.js':'text/javascript','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'},qui=path.dirname(fileURLToPath(import.meta.url));
 const servizio=http.createServer((q,r)=>{const f=path.join(qui,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
   r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,'127.0.0.1');
 // senza scheda grafica serve swiftshader; su Mac si usa Metal

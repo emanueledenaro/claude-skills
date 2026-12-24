@@ -33,7 +33,7 @@ I secondi stanno solo in `cues.js`, scritti come `inizio('nome')+2`: spostando u
 | `distanza(largo,alto,f)` | quanto sta lontana la camera perché una cosa grande così ci stia, in ogni formato. Moltiplica per 1,2 per dare aria |
 | `l:mira(p,[x,y,z],q,f)` | dove guardare perché quel punto stia a `q` dell'altezza del quadro (0 in alto, 1 in basso). Con `LIBERO` al posto di `q` sta appena sopra i sottotitoli, in ogni formato |
 | `new Lastra(s,l,a,disegno)` e `.stato({...})` | schermate, fogli, foto, cartelli: si disegnano in punti su una tela. Carta e foto vogliono `{luce:0}`, se no al buio restano accese come schermi. Origine al centro, faccia verso `z`; `stato` va chiamato a ogni fotogramma |
-| `new Frase(s,righe,{h})` e `.di(T,tempi('k'))` | lettere vere in piedi nella scena, che arrivano con la voce. Origine a sinistra, sulla linea di base: se poggia a terra e ha g, p, q, y o j, alzala di `.22*h`, o il pavimento le taglia. Se sta sospesa, `ombra:false`: la sua ombra a terra sembra una macchia |
+| `new Frase(s,righe,{h})` e `.di(T,tempi('k'))` | lettere vere in piedi nella scena, che arrivano con la voce. Origine a sinistra, sulla linea di base della prima riga; ogni riga in più scende di `1.08*h`, quindi con due righe a terra alzala di `1.08*h`. Se l'ultima riga ha g, p, q, y o j, alzala di altri `.22*h`, o il pavimento le taglia. Se sta sospesa, `ombra:false`: la sua ombra a terra sembra una macchia |
 | `pezzo(s,solido(disegno,l,a,{corpo:12}),mat(...))` | un logo o un'icona disegnati in un riquadro `l`×`a` diventano un oggetto di quella misura, spesso `corpo`. Origine in basso a sinistra |
 | `tubo(g,punti,raggio,mat)`, `trama(l,a,disegno,[4,4])` | fili, manici, telai; un disegno ripetuto sulla materia (legno, stoffa) |
 | `appoggia(g)`, poi `contatto(...)` | l'oggetto tocca terra nel suo punto più basso, poi la sua ombra. Se l'oggetto salta o si inclina, l'ombra sta fuori dal gruppo che si muove |
@@ -114,7 +114,7 @@ Forme: tutto ciò che è tornito nasce da `THREE.LatheGeometry` (punti dal centr
 ## 12. Verità e diritti
 
 - Si mostra solo ciò che sta nell'elenco "dimostrato". Niente numeri, frasi, loghi o clienti inventati. L'avviso serve dove l'immagine può sembrare una prova: schermate, risultati, prima e dopo. Un oggetto chiaramente disegnato non ne ha bisogno, ma la nota dice cosa è inventato.
-- Marchi altrui ridisegnati: permesso, oppure una riga di non affiliazione. Volti e voci di persone vere solo con il loro consenso.
+- Marchi altrui: solo se servono a capire la scena, e con una riga di non affiliazione, che però non sostituisce il permesso: per un logo in primo piano o in uno spot chiedilo prima. Volti e voci di persone vere solo con il loro consenso.
 - Licenze di caratteri, icone, musica, suoni e voce annotate nella nota (uso commerciale compreso). Non togliere i metadati che dicono come è nato un file.
 
 ## 13. Errori già pagati
