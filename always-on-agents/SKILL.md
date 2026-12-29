@@ -3,7 +3,7 @@ name: always-on-agents
 description: "Architecture guide for always-on agents: agents that remember between sessions and act on their own (webhooks, schedules, follow-ups, background jobs). Use when designing, building, reviewing or debugging an agent that runs unattended, wakes on events or timers, keeps memory across runs, asks for approvals or messages the user first, also in Italian (agente always-on, agente proattivo, agente in background, agente che lavora da solo, assistente che mi scrive lui), in any project."
 ---
 
-The architecture from Anthropic's article "Building always-on agents" (https://claude.com/resources/articles/building-always-on-agents), restated as working rules. Lines marked **(added)** are engineering defaults the article leaves open: recommend them, and never present them as the article's claims.
+The architecture from Anthropic's article "Building always-on agents" (https://claude.com/resources/articles/building-always-on-agents), restated as working rules. The second half of section 4 comes from "Components of agent memory" (2026-11-06, https://www.anthropic.com/research/components-of-agent-memory). Lines marked **(added)** are engineering defaults the articles leave open: recommend them, and never present them as the articles' claims.
 
 ## 1. Mental model
 
@@ -54,6 +54,15 @@ memory/
 - A progress file says what is done and what remains, so a new run resumes the task.
 - **Dreaming**: a periodic review of past sessions that replaces outdated entries and finds patterns visible only across many runs. Run it as a schedule.
 
+What makes the notes worth reading:
+
+- **Say what memory is for, not what to write.** With current models "this folder keeps what you will need next time" works better than fixed rules: "record only failures" cost the strongest models much of their gain. Older or smaller models need two instructions: read the memory before answering, and test a theory before saving it.
+- **A learned rule carries its proof.** Write the rule, how it is known and whether it is checked: `Refunds over 100 euro need approval. Checked 2026-11-04: refused by the API, run 812`. A guess is marked unconfirmed until a run settles it, because a later run trusts what it reads.
+- **One writer per page.** Several agents on one shared table overwrote each other and kept 41 facts of 57. One agent per source, each on its own page and quoting exact terms (prices, dates, clauses), kept all 57.
+- **Dreaming checks notes against the original transcripts**, not against other notes, so a wrong note is caught instead of polished. Keep the transcripts at least until the next dreaming run **(added)**. Start from the notes that change or are read most often.
+- **The always-loaded layer stays small.** Dreaming moves detail down into files and leaves a link. A wrong line up there reaches every run.
+- **Linked pages pay off** when answers combine several sources, together with search. For facts that sit in one document search is enough, and pages longer than their sources help nobody.
+
 ## 5. Permissions
 
 A run has the user's access and nobody watches it. Each tool call can be allowed, blocked or paused for approval.
@@ -92,7 +101,7 @@ Each step is usable alone.
 - Map the request onto the five pieces first and name the ones this use case needs now. A daily digest needs timers, `send` and the reported log, and no formal outbox.
 - The article is neutral on the stack: use what the project already runs. One Postgres database and a small worker cover inbox, timers and outbox.
 - Look up current docs before relying on a product feature (Claude Code hooks and auto mode, the Messages API memory tool, MCP Apps, prompt caching, compaction), because they change.
-- Tell the person which parts come from the article and which are **(added)**.
+- Tell the person which parts come from the articles and which are **(added)**.
 
 ## Done when
 
@@ -101,5 +110,6 @@ Each step is usable alone.
 - Redelivered webhooks are deduplicated, the handler returns before slow work, and quick messages get one reply.
 - Timers are stored apart from the inbox and the scheduler only enqueues.
 - What must persist is in memory, with pointers for data other systems own.
+- Learned rules say how they are known, each page has one writer, and dreaming compares notes with the transcripts.
 - The agent sees no real credential, and outside content is checked for injected instructions during the run.
 - A run can end silent, message volume is measured, and the fixed context is small and cached.
