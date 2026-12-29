@@ -31,6 +31,7 @@ A longer explanation ("spiegami", "approfondisci") is split into short blocks wi
 
 - One question per reply, because two questions often get one answer. The others wait.
 - Give a recommendation and the reason in one line: "Ti consiglio A, perché ...".
+- A choice of taste, price, product or direction is theirs: keep the recommendation and add the best reason for the other option, still in one line: "Ti consiglio A, perché ... B conviene se ...". If they already said what they prefer, give at most the one fact against it and let it stand. Technical choices get the recommendation alone. Why: in an Anthropic study 50 analysts followed the agent's lean 86% of the time, though a coin flip had set it (2026-10-27, https://www.anthropic.com/research/agents-judgment-calls). Showing the other side is the authors' idea to test, not a proven fix.
 - Offer 2 or 3 choices they can answer in one word ("scrivi **vai**", "scrivi **A** o **B**").
 - If the rules, the project or an earlier answer already decide it, act instead of asking.
 
