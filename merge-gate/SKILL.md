@@ -18,7 +18,7 @@ Run the budget check in `model-mix` first. Size by the diff, not by the worker's
 
 - **Small:** under about 300 changed lines in at most 5 files, nothing security-related. One read-only Agent call, `model: "opus"`, high effort (Pro: medium; Solo: the main session reads the diff).
 - **Large, or security:** a review workflow: lenses, adversarial verify per serious finding, then a completeness critic (`smart-ultracode`). Security means consents, permissions, secrets, auth, sandboxing, tool-call guards: those PRs take this path at any size.
-- The thresholds are starting defaults, not measured. When unsure take the larger path.
+- The thresholds are starting defaults, not measured (section 10 measures them). When unsure take the larger path.
 - A red budget does not skip the review: finishing open work continues, with the final review in the main session (`model-mix`). A lower profile narrows the width. On Pro the large path is a workflow only if the person asks; otherwise use one Opus Agent call per lens group, then the verifiers. On Solo the main session reviews and verifies (`smart-ultracode` §1, §4).
 
 ## 3. Run the review
@@ -72,6 +72,21 @@ An auto-mode classifier may refuse the merge as a "merge without review". What i
 - Close each superseded PR with a comment naming the PR that landed it (`commands.md`). First check it holds nothing unique: a unique part goes back to its worker to rebase on the new main, or becomes a ticket.
 - When the repo is a skills repo, sync the installed copies from the merged main (`commands.md`, "Sync installed copies") and say which folders changed.
 
+## 10. Learn from what it caught and what it missed
+
+**A mistake that can come back leaves more than its fix.** For a confirmed serious finding, or a correction from the person, do these in order. A one-off slip needs none of them. (Anthropic did this on a large port: one correction turned into a rule found seven more places with the same mistake, https://www.anthropic.com/research/migrating-api-to-rust.)
+
+1. **Search** the rest of the repo for the same mistake now, with a grep or one reading agent. Hits outside this PR go into one ticket, a dangerous one at once.
+2. **Check:** add the test, lint or CI rule that would have failed. This is the best outcome, because nobody has to remember it.
+3. **Rule:** only where no check can be written, one line with its reason in the project's AGENTS.md, proposed at the retro (`coordinator-method`, every round).
+
+**Measure the review on real bugs.** When a bug reaches main, its ticket names the PR that introduced it and the lens that should have seen it. That list is the test set.
+
+- `/eval-builder` finds such PRs in the git history, runs `/code-review` on each as it was, and reports how many known bugs it caught and how many comments it makes on healthy PRs. Public beta: Claude Code v2.1.346+, a Claude subscription, telemetry on, a full clone (https://code.claude.com/docs/en/eval-builder, read 2026-12-29).
+- It scores `/code-review`, not the reviewers of this gate. To score these, give the same PRs to the brief in `review.md` without saying which ones had a bug.
+- Aim for 20 PRs with a bug and 20 healthy ones before trusting a difference, keep a third aside for the final check, and change one thing at a time (a threshold, a lens, a line of the brief). Keep the change only if it catches more than two identical runs differ by.
+- It spends plan usage: run the budget check in `model-mix` and tell the person the size first.
+
 ## Done when
 
 - Every PR merged has a review sized by its diff, with the reviewed sha in a PR comment, and the merge used that same sha.
@@ -79,4 +94,5 @@ An auto-mode classifier may refuse the merge as a "merge without review". What i
 - Required checks were green on the realigned head and main had not moved.
 - UI PRs merged only after the person's ok on screenshots, or the delegated pre-PR screenshot review with its fixes checked.
 - Tickets, roadmap, superseded PRs and installed copies are done, or listed as open.
+- A mistake that can come back was searched elsewhere and left a check, or a rule where no check fits.
 - A refused merge was retried once and then handed over, never bypassed.

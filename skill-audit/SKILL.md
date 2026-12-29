@@ -1,9 +1,9 @@
 ---
 name: skill-audit
-description: "Audit of Claude Code skills, the person's own and third-party, for trigger quality, token cost and risk: description length and trigger wording, body size, progressive disclosure, duplication between skills, stale facts, dangerous instructions, frontmatter fields, skillOverrides, and measured always-on and on-invoke tokens, ending in a short report with concrete edits. Use when asked to review, audit, trim, vet, validate or test a skill, when a skill fails to trigger or triggers at the wrong time, when the skills listing or the context feels heavy, before enabling a third-party skill (a whole plugin is vetted with smart-mods first), and after writing or changing any SKILL.md, in any project."
+description: "Audit of Claude Code skills, the person's own and third-party, for trigger quality, token cost and risk: description length and trigger wording, body size, progressive disclosure, duplication between skills, stale facts, dangerous instructions, frontmatter fields, skillOverrides, rules written for an older model, and measured always-on and on-invoke tokens, ending in a short report with concrete edits. Use when asked to review, audit, trim, vet, validate or test a skill, after moving to a new Claude model, when Claude asks for approvals nobody needs or follows an old rule too literally ('chiede troppe conferme', 'regole vecchie'), when a skill fails to trigger or triggers at the wrong time, when the skills listing or the context feels heavy, before enabling a third-party skill (a whole plugin is vetted with smart-mods first), and after writing or changing any SKILL.md, in any project."
 ---
 
-Decide what each skill costs, whether it triggers when it should, and whether it is safe, then report concrete edits. Writing a new skill is `skill-creator`'s job; this skill checks what exists. Related rules: `model-mix` (models and budget), `smart-ultracode` (fan-out over many skills), `verified-research` (checking a fact a skill states), `release-watch` (facts gone stale upstream), `context-hygiene` (session-level cost), `smart-mods` (a plugin that ships a mod), `coordinator-method` (how edits land). The person's own rules win: an audit may shorten or move a rule of `coordinator-method`, `model-mix` or `smart-ultracode`, never weaken it. Field tables, shell recipes, the danger list and the report template are in `reference.md`: read it when a step says so.
+Decide what each skill costs, whether it triggers when it should, and whether it is safe, then report concrete edits. Writing a new skill is `skill-creator`'s job; this skill checks what exists. Related rules: `model-mix` (models and budget), `smart-ultracode` (fan-out over many skills), `verified-research` (checking a fact a skill states), `release-watch` (facts gone stale upstream), `context-hygiene` (session-level cost), `smart-mods` (a plugin that ships a mod), `coordinator-method` (how edits land). The person's own rules win: an audit may shorten or move a rule of `coordinator-method`, `model-mix` or `smart-ultracode`, but not weaken it. Only the older-model pass in section 3 may propose that, one rule at a time, and the person decides each. Field tables, shell recipes, the danger list and the report template are in `reference.md`: read it when a step says so.
 
 ## 1. Scope
 
@@ -33,6 +33,22 @@ Cost model: every listed skill pays its name, description and `when_to_use` in e
 - **Dangerous instructions:** the list in `reference.md`. A skill is instructions plus scripts that run with the person's permissions.
 - **Pointers:** every skill, file and command a skill names exists on this platform, with Windows syntax where it runs here.
 - **claude.ai upload:** only `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools` pass. `context`, `paths` and `disable-model-invocation` break the upload: flag them when the skill is meant for claude.ai, Cowork or the Skills API.
+
+### Rules written for an older model
+
+`release-watch` updates facts (ids, prices, limits). This pass asks whether a rule still earns its place. Run it after a move to a new model, or on a symptom: approvals nobody needs, work that stops early, a rule applied where it makes no sense.
+
+1. **Start from what was seen.** Name the session or habit that shows the problem and audit the rules behind it first. With no symptom, propose only edits whose reason has plainly lapsed: the Opus 5.6 guide says to keep prompts that work on Opus 5.5 and change only what misbehaves.
+2. **Find candidates.** `/doctor prompt-audit <path>` in a session (v2.1.283+; it proposes and edits nothing until asked) and the absolutes recipe in `reference.md`, section 3, which needs no model and shows where they pile up.
+3. **One verdict per rule**, with its line and the reason:
+   - **keep:** the reason is written, or known, and still holds.
+   - **delete:** the reason lapsed (a limit of an older model, a bug since fixed, one old incident), or the line only adds emphasis ("think hard", "be thorough", "keep going until done").
+   - **rewrite:** an absolute with real exceptions. Fable 5.2 treats "never" as having no exceptions, and current models over-apply emphasis, so give the rule a scope and a reason: "never delete files" becomes "ask before deleting files git does not track, because they cannot be recovered". Drop capitals and IMPORTANT.
+   - **narrow:** a stop such as "stop at the first error" that blocks unattended work. Name the errors that count, and list the routine steps that need no approval.
+   - **enforce:** no exception exists and the harm cannot be undone (force push, secrets, money, publishing). Move it to a deny rule or a `PreToolUse` hook through `project-setup`, and keep the plain line. Keep this set small. These rules are never candidates for deletion.
+4. **Prove it.** Apply one accepted change at a time, run the same two or three prompts with and without the rule, and restore it if the result is worse. No difference is a reason to leave it out.
+
+Sources, read 2026-12-29: https://code.claude.com/docs/en/best-practices ("What you can stop doing"), https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2 ("Keep caution from piling up"), https://www.anthropic.com/research/harness-design-long-running-apps.
 
 ## 4. Triage by invocation
 
@@ -77,4 +93,5 @@ After any override or description edit, rerun the trigger test: a skill hidden o
 - Every skill in scope has a verdict and measured tokens, or a stated reason it was not measured.
 - Every finding names its file and line, and every edit is concrete.
 - Unverified items (`/skill-doctor`, eval on a plain folder, `/usage` per-skill numbers) are marked as such in the report.
+- In an older-model pass, every rule named has one verdict with its reason, and each applied change was compared with and without.
 - Triggers were retested after each change, and nothing was edited or switched without the person's ok.
