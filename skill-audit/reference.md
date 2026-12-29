@@ -95,6 +95,14 @@ grep -rhE '^[-*] .{60,}' --include=*.md <root> | sort | uniq -d
 LC_ALL=C.UTF-8 grep -rnP '[\x{200B}-\x{200F}\x{2060}\x{FEFF}]|<!--' --include=*.md --include=*.sh --include=*.ps1 <root>
 ```
 
+Absolutes, for the older-model pass: the count per file, then each one with the text around it. These are candidates, not findings: read the line and the one before it for the reason.
+
+```bash
+abs='\b(never|always|must|NEVER|ALWAYS|MUST|IMPORTANT|CRITICAL)\b'
+grep -rcE --include=*.md "$abs" <root> | grep -v ':0$' | sort -t: -k2 -rn | head
+grep -noE ".{0,80}$abs.{0,120}" <file>
+```
+
 Eval, after the budget check in `model-mix` (its cases live in `evals/**/case.yaml` or `prompt.md` plus `graders/*.md`; grader types: regex, `tool_used`, `tool_order`, `file_exists`, `llm`):
 
 ```bash
