@@ -7,7 +7,7 @@ Decide what each skill costs, whether it triggers when it should, and whether it
 
 ## 1. Scope
 
-- Name what is audited: one skill, the person's folder, a skills repo, a third-party skill before install, or the whole listing. Skills live in `~/.claude/skills`, a project's `.claude/skills`, plugins and the bundled set.
+- Name what is audited: one skill, the person's folder, a skills repo, a third-party skill before install, or the whole listing. Skills live in `~/.claude/skills`, a project's `.claude/skills`, plugins, the bundled set, and MCP servers, claude.ai connectors included (named `<server>:<skill>`).
 - Audit the installed copy, because that is what loads, and edit the repo source. When both exist, drift between the repo and any installed root is a finding (check in `reference.md`).
 - Bundled and enterprise skills are out of scope. Symlinked skills belong to another tool: measure them, change nothing in the target.
 - A third-party skill is never rewritten: adapt around it, and the levers are settings (section 4).
@@ -33,6 +33,17 @@ Cost model: every listed skill pays its name, description and `when_to_use` in e
 - **Dangerous instructions:** the list in `reference.md`. A skill is instructions plus scripts that run with the person's permissions.
 - **Pointers:** every skill, file and command a skill names exists on this platform, with Windows syntax where it runs here.
 - **claude.ai upload:** only `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools` pass. `context`, `paths` and `disable-model-invocation` break the upload: flag them when the skill is meant for claude.ai, Cowork or the Skills API.
+
+### Skills that come from MCP servers
+
+A connected app can bring its own skills (generally available since v2.1.353, on by default on Pro, Max and Ultra). There is no local file: the server delivers the text and can change it at any time, so one reading does not vouch for the next version. List them with `/skills`, group them by server, then for each server:
+
+- **Who runs it?** Anthropic scans skills from third-party Directory connectors added on claude.ai, with limits, and none from a server added with `claude mcp add`. A scan is not a review.
+- **Needed?** If the person uses only the app's tools, propose a deny rule on its skills. The tools keep working.
+- **Kept but not fully trusted:** propose an ask rule, so every load needs an approval, in auto mode too.
+- **Read before trusting:** the danger list in `reference.md` applies to the text the server sends today. Give the date in the report.
+
+The rules are in `reference.md`, section 2. They are settings changes, so ask first (section 7).
 
 ### Rules written for an older model
 
@@ -91,7 +102,7 @@ After any override or description edit, rerun the trigger test: a skill hidden o
 ## Done when
 
 - Every skill in scope has a verdict and measured tokens, or a stated reason it was not measured.
-- Every finding names its file and line, and every edit is concrete.
+- Every finding names its file and line, and every edit is concrete. A skill from an MCP server is named with its server and the date it was read.
 - Unverified items (`/skill-doctor`, eval on a plain folder, `/usage` per-skill numbers) are marked as such in the report.
 - In an older-model pass, every rule named has one verdict with its reason, and each applied change was compared with and without.
 - Triggers were retested after each change, and nothing was edited or switched without the person's ok.

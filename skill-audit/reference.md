@@ -43,6 +43,20 @@ A `settings.json` key mapping a skill name to one state:
 - `/skills` cannot cycle plugin skills, skills with `disable-model-invocation: true`, or entries set in managed settings or `--settings`.
 - No global cap on total listing size was found in the docs (unverified that none exists). The per-skill cap is 1,536 characters.
 
+Skills from MCP servers do not follow `skillOverrides`. Use permission rules, here for a server named `docs` ([MCP skills](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers), read 2026-12-30):
+
+| To | List | Rule |
+| --- | --- | --- |
+| Block its skills, typed commands included | `deny` | `Skill(mcp__docs__*)` |
+| Block one skill | `deny` | `Skill(docs:pdf)` |
+| Block its skills and its tools | `deny` | `mcp__docs` |
+| Ask at every load | `ask` | `Skill(mcp__docs__*)` |
+
+- Connector and plugin servers carry a prefix: `claude_ai_Docs:pdf`, `plugin_my-plugin_docs:pdf`. Read the exact name in `/skills`.
+- In auto mode without an ask rule, a classifier decides without reading the skill. **Allow this version** in the prompt lasts until the skill's files change.
+- `allowed-tools` in an MCP skill is ignored. Each server shows at most 100 skills.
+- They do not load in `claude -p`, `claude --cloud` sessions or scheduled tasks.
+
 ## 3. Shell recipes
 
 Git Bash on Windows. Replace the root to audit a repo (`<repo>`) instead of the installed folder.
@@ -138,6 +152,7 @@ State the version with any claim built on a feature.
 | `/doctor prompt-audit [path]` (Claude audits CLAUDE.md, skills and config for outdated or conflicting instructions) | v2.1.283 |
 | `disable-model-invocation` blocks scheduled-task runs | v2.1.196 |
 | `background` frontmatter field | v2.1.218 |
+| Skills from MCP servers | v2.1.331, from claude.ai connectors v2.1.347 |
 | Prompt cache line in `/usage` | v2.1.251 |
 
 The Desktop app bundles its own Claude Code, which can be older than the terminal's: read each with `claude --version` and `/status`, and check a feature where the person will use it.
