@@ -36,7 +36,7 @@ Decide what a session spends on context and when to shrink it. Every request re-
 - Compact with a focus: `/compact keep <what must survive>; drop <what can go>`. Templates are in `reference.md`. A `Compact instructions` section in `CLAUDE.md` steers every compaction.
 - Compact while the cache is warm. The compaction request is itself large, and after a TTL gap it reads the whole history uncached.
 - Handoff: the `handoff` skill writes the document to the OS temp dir. A coordinator hands off as `coordinator-method` says.
-- Auto-compact starts late on a 1M model (about 97% of the window, 967K tokens) and summarizes without a focus. Propose a lower window, for example `/autocompact 500k` (unverified starting value), and let the person decide: settings are theirs.
+- Auto-compact is on `auto` by default, and on current 1M models that is a 400K window: compaction runs at about 367K tokens, later in some sessions, and without a focus. Leave it on `auto`: a higher number such as 500K makes long sessions cost more. A window or effort saved for Opus 5.5 or Sonnet 5.5 does not carry over to 5.6 (v2.1.354). After a move to a new model, run `/autocompact` with no value to read the window in use, and tell the person when an old saved size keeps it above `auto`: settings are theirs. ([Model configuration](https://code.claude.com/docs/en/model-config), read 2026-12-30.)
 
 ## 4. Keep messages small
 
