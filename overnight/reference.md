@@ -32,6 +32,15 @@ End by scheduling the next wake or by stopping the loop.
 
 Replace `<state file path>` with the project's scratch state file. Keep the prompt this short: it is resent on every wake.
 
+## Goal, facts
+
+From the [goal page](https://code.claude.com/docs/en/goal) and the changelog, read 2026-12-30.
+
+- `/goal` alone shows the state, turns and last reason; `/goal clear` removes it. It works in the terminal, Desktop, Remote Control and `-p`. A session resumed with `--continue` or `--resume` keeps its goal, with the turn count back to zero.
+- The condition holds up to 8,000 characters from v2.1.354 (4,000 before). The same version stops sooner once the goal is met.
+- While a subagent or a background command runs, the evaluation waits. Check-ins start after 30 minutes and an idle session gets at most three between prompts, so a goal does not replace the fallback loop for a long wait.
+- One shot with no session to come back to: `claude -p "/goal <condition>" --permission-mode auto`. A `-p` run never waits for a usage limit to reset (`SKILL.md`, section 5), so a goal that must survive a reset goes in an interactive session. The text prints only at the end; add `--output-format stream-json --verbose` to follow it.
+
 ## Surfaces at a glance
 
 | Surface | Survives sleep | Usage-limit wait | Loop and watchers |
