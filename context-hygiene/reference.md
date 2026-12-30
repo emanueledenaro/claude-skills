@@ -54,7 +54,7 @@ All of these are the person's configuration: propose, do not set (`update-config
 
 | Goal | Setting |
 | --- | --- |
-| Lower the auto-compact window | `/autocompact 500k`, `--autocompact <auto\|tokens>`, `autoCompactWindow`, `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (100k to 1M); the env var beats the others; since v2.1.288 the command saves the window per model |
+| Read or set the auto-compact window | `/autocompact` with no value reads it, `/autocompact auto` returns to the default (400K on current 1M models), `/autocompact 200k` lowers it, `/autocompact 1M` opts out. Also `--autocompact <auto\|tokens>`, `autoCompactWindow`, `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (100k to 1M); the env var beats the others; since v2.1.288 the command saves the window per model, so a new model version starts on `auto`. Project threads, cloud scheduled tasks and self-hosted sessions ignore the size saved to the account |
 | Hold sessions to 200K | `CLAUDE_CODE_DISABLE_1M_CONTEXT=1`. Sonnet 5.6 and Opus 5.6 are native 1M with no price premium; Haiku 5.5 is 1M but costs 5× per token past 100K. Every turn still resends the history |
 | Drop MCP | `/mcp`, `disabledMcpServers`, `claude mcp remove`, `disableClaudeAiConnectors` or `ENABLE_CLAUDEAI_MCP_SERVERS=false` |
 | Tool search | `ENABLE_TOOL_SEARCH=false` turns deferral off; a non-first-party `ANTHROPIC_BASE_URL` turns it off unless `ENABLE_TOOL_SEARCH=true` and the proxy forwards `tool_reference` blocks |
@@ -81,4 +81,4 @@ Pick one and fill the angle brackets. Say what to keep and what to drop; a focus
 - The effect of a terse output style on plan usage: no source, not quantified.
 - Whether the main conversation really gets a 1 hour TTL in the Desktop Code tab: docs say yes, one third-party issue says 5 minutes. Read `/usage` in that session.
 - `/skill-doctor` (v2.1.252+, needs feature-flag fetching) as a measuring tool: its scope and its availability in the Desktop-bundled build were not checked (`skill-audit`).
-- The 500k auto-compact window and the 50% compact threshold are house starting values, not documented limits.
+- The 50% compact threshold is a house starting value, not a documented limit.
